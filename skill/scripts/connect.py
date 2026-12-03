@@ -62,7 +62,7 @@ RELAY_DIR = SKILL_DIR / "relay"
 LAUNCHD_LABEL = "dev.claude-connect.daemon"
 LAUNCHD_PLIST = Path("~/Library/LaunchAgents").expanduser() / f"{LAUNCHD_LABEL}.plist"
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 CHUNK = 1024 * 1024
 RELAY_FILE_MAX = 45 * 1024 * 1024
 MIRROR_FILE_MAX = 2 * 1024 * 1024
@@ -778,6 +778,24 @@ def cmd_stop(_args) -> None:
 
 
 # ----------------------------------------------------------------------------- setup
+def npm_env() -> dict:
+    """Use a private npm cache if ~/.npm isn't writable (e.g. left over from sudo npm)."""
+    env = dict(os.environ)
+    npm = Path("~/.npm").expanduser()
+    if npm.exists() and not os.access(npm, os.W_OK) or any(not os.access(p, os.W_OK) for p in list(npm.glob("*"))[:50]):
+        env["npm_config_cache"] = str(HOME / "npm-cache")
+    return env
+
+
+def cmd_deploy(_args) -> None:
+    """Redeploy the relay code (after an update). Keeps the same URL, secret and shares."""
+    load_config()
+    r = subprocess.run(["npx", "-y", "wrangler@4", "deploy"], cwd=RELAY_DIR, env=npm_env())
+    if r.returncode != 0:
+        die("deploy failed (see output above)")
+    print("relay updated")
+
+
 def cmd_setup(args) -> None:
     cfg = read_json(CONFIG, {}) or {}
     if args.relay_url:
@@ -787,12 +805,12 @@ def cmd_setup(args) -> None:
     else:
         if not shutil.which("npx"):
             die("Node.js (npx) is needed to deploy the relay. Install Node 18+ first.")
-        who = subprocess.run(["npx", "-y", "wrangler@4", "whoami"], cwd=RELAY_DIR, capture_output=True, text=True)
+        who = subprocess.run(["npx", "-y", "wrangler@4", "whoami"], cwd=RELAY_DIR, capture_output=True, text=True, env=npm_env())
         if "not authenticated" in (who.stdout + who.stderr).lower():
             print("Logging in to Cloudflare (a browser window will open)...")
-            subprocess.run(["npx", "-y", "wrangler@4", "login"], cwd=RELAY_DIR, check=True)
+            subprocess.run(["npx", "-y", "wrangler@4", "login"], cwd=RELAY_DIR, check=True, env=npm_env())
         print("Deploying relay to Cloudflare Workers...")
-        r = subprocess.run(["npx", "-y", "wrangler@4", "deploy"], cwd=RELAY_DIR, capture_output=True, text=True)
+        r = subprocess.run(["npx", "-y", "wrangler@4", "deploy"], cwd=RELAY_DIR, capture_output=True, text=True, env=npm_env())
         print(r.stdout[-1500:], r.stderr[-1500:])
         if r.returncode != 0:
             die("deploy failed (see output above)")
@@ -802,7 +820,7 @@ def cmd_setup(args) -> None:
             die("couldn't find the deployed URL in wrangler's output; re-run with --url https://...")
         secret = cfg.get("admin_secret") or secrets.token_urlsafe(32)
         r = subprocess.run(["npx", "-y", "wrangler@4", "secret", "put", "ADMIN_SECRET"], cwd=RELAY_DIR,
-                           input=secret, capture_output=True, text=True)
+                           input=secret, capture_output=True, text=True, env=npm_env())
         if r.returncode != 0:
             die(f"setting ADMIN_SECRET failed: {r.stderr[-800:]}")
         cfg.update(relay_url=url, admin_secret=secret)
@@ -851,7 +869,9 @@ def cmd_share(args) -> None:
     if not args.no_start:
         if not daemon_running():
             cmd_start(None)
+    topic = args.description or name
     print(json.dumps({
+        "message_for_friend": f'Paste this into your AI agent: "Use this link to talk to {owner_label}\'s agent about {topic}: {share["link"]}"',
         "link": share["link"],
         "name": name,
         "root": str(root),
@@ -1007,6 +1027,7 @@ def main() -> None:
     p = sub.add_parser("log"); p.add_argument("name"); p.add_argument("-n", type=int, default=30); p.set_defaults(fn=cmd_log)
     p = sub.add_parser("files"); p.add_argument("name"); p.set_defaults(fn=cmd_files)
 
+    sub.add_parser("deploy", help="push updated relay code to Cloudflare").set_defaults(fn=cmd_deploy)
     sub.add_parser("install-skill", help="link the /connect skill into ~/.claude/skills").set_defaults(fn=cmd_install_skill)
     sub.add_parser("version").set_defaults(fn=lambda _a: print(VERSION))
 

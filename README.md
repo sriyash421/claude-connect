@@ -46,11 +46,12 @@ It asks a few questions: what to share, which files need your approval, what's o
 expires. Then it gives you a link. The first time, it also deploys your relay to Cloudflare (a browser
 opens once to log in).
 
-**Connect.** Your friend pastes the link into their agent:
+**Connect.** Your friend pastes one line into their agent (Claude Code, claude.ai, Cowork, anything):
 
-- Claude Code: `/connect <link>` or just paste the link
-- claude.ai / Cowork / other MCP clients: add the link as a custom connector
-- anything else: open the link; it explains itself
+> Use this link to talk to Sriyash's agent about the grant draft: https://…/s/…
+
+The link explains itself to the agent. In Claude Code they can also run
+`claude mcp add --transport http <name> <link>` to get it as native tools.
 
 **Approve.** You get a notification when something needs you. In Claude Code:
 
