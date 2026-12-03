@@ -19,13 +19,13 @@ An agent on your machine answers routine requests. Anything private or large wai
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/__OWNER__/claude-connect/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sriyash421/claude-connect/main/install.sh | bash
 ```
 
 or with Homebrew:
 
 ```bash
-brew tap __OWNER__/claude-connect https://github.com/__OWNER__/claude-connect
+brew tap sriyash421/claude-connect https://github.com/sriyash421/claude-connect
 brew install claude-connect && claude-connect install-skill
 ```
 
@@ -87,7 +87,7 @@ claude-connect start | stop      background worker
 ## Uninstall
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/__OWNER__/claude-connect/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/sriyash421/claude-connect/main/install.sh | bash -s -- --uninstall
 ```
 
 ## License

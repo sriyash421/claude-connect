@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # claude-connect installer
-#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/claude-connect/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/sriyash421/claude-connect/main/install.sh | bash
 # Uninstall:
-#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/claude-connect/main/install.sh | bash -s -- --uninstall
+#   curl -fsSL https://raw.githubusercontent.com/sriyash421/claude-connect/main/install.sh | bash -s -- --uninstall
 set -euo pipefail
 
-REPO="${CLAUDE_CONNECT_REPO:-__OWNER__/claude-connect}"
+REPO="${CLAUDE_CONNECT_REPO:-sriyash421/claude-connect}"
 REF="${CLAUDE_CONNECT_REF:-main}"
 PREFIX="${CLAUDE_CONNECT_PREFIX:-$HOME/.local/share/claude-connect}"
 BIN_DIR="${CLAUDE_CONNECT_BIN:-$HOME/.local/bin}"
