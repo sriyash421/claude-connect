@@ -2,7 +2,7 @@ class ClaudeConnect < Formula
   desc "Let someone else's AI agent talk to yours through a share link"
   homepage "https://github.com/sriyash421/claude-connect"
   url "https://github.com/sriyash421/claude-connect/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "__SHA256__"
+  sha256 "44df7bb55d6fdba5d56b6abf4d7f7da25ff95cc26734499b84193d2687e79d70"
   license "MIT"
   head "https://github.com/sriyash421/claude-connect.git", branch: "main"
 
