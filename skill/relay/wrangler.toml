@@ -1,0 +1,14 @@
+name = "claude-connect-relay"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "SHARE"
+class_name = "Share"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Share"]
+
+# ADMIN_SECRET is set with: npx wrangler secret put ADMIN_SECRET
+# (connect.py setup does this for you)
